@@ -1,0 +1,11 @@
+import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+const botDir = process.env.MAKEFUN_BOT_DIR ?? import.meta.dirname ?? ".";
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+const source = join(botDir, "POSTS.json");
+const parsed = JSON.parse(readFileSync(source, "utf8"));
+if (!Array.isArray(parsed.posts) || parsed.posts.length < 1 || parsed.posts.length > 4) throw new Error("POSTS.json must list 1 to 4 posts");
+for (const post of parsed.posts) if (!/^https:\/\/x\.com\/[^/]+\/status\/\d+$/.test(post)) throw new Error("Invalid post: " + post);
+mkdirSync(outputDir, { recursive: true });
+copyFileSync(source, join(outputDir, "POSTS.json"));
+console.log("Copied " + parsed.posts.length + " posts");
